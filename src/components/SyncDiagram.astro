@@ -24,13 +24,14 @@ const arrowX = 56;
       <marker
         id="sync-arrow"
         viewBox="0 0 10 10"
-        refX="5"
-        refY="9"
+        refX="10"
+        refY="5"
         markerWidth="7"
         markerHeight="7"
-        orient="auto-start-reverse"
+        orient="auto"
       >
-        <path d="M0 0 L5 9 L10 0 Z" class="fill-muted"></path>
+        <!-- orient="auto" turns the marker's +x axis along the line, so the head points along +x. -->
+        <path d="M0 0 L10 5 L0 10 Z" class="fill-muted"></path>
       </marker>
     </defs>
     {syncDiagram.nodes.map((node, i) => {

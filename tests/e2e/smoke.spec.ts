@@ -12,6 +12,22 @@ test('home page renders the hero, sync diagram and client case studies', async (
   await expect(page.getByRole('img', { name: /Offline-first sync/ })).toBeVisible();
   await expect(page.locator('main img')).toHaveCount(0);
 
+  // orient="auto" turns a marker's +x axis along its line, so the arrowhead must point along +x with its
+  // tip on the reference point, or the heads render sideways (#278).
+  const head = await page.locator('#sync-arrow').evaluate((marker) => {
+    const box = (marker.querySelector('path') as SVGPathElement).getBBox();
+    return {
+      orient: marker.getAttribute('orient'),
+      tipX: box.x + box.width,
+      midY: box.y + box.height / 2,
+      refX: Number(marker.getAttribute('refX')),
+      refY: Number(marker.getAttribute('refY')),
+    };
+  });
+  expect(head.orient).toBe('auto');
+  expect(head.tipX).toBe(head.refX);
+  expect(head.midY).toBe(head.refY);
+
   // Client work only, flagship first: HelperBook and LoveFlix are on /work.
   const cases = page.locator('#work article a[href^="/work/"]');
   await expect(cases).toHaveCount(2);
