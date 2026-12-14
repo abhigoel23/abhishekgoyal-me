@@ -65,8 +65,8 @@ as easily as it was given — Accept and Decline are equal-weight buttons, no da
 | `page_view`       | Browser (GA4 automatic)                               | GA4's default set                                                                                                                                  | Every page load, once `gtag.js` has loaded                                                                 |
 | `form_step`       | Browser (`LeadForm.tsx`)                              | `lead_path` (`project`, `role`, `following`)                                                                                                       | A path is chosen on /contact                                                                               |
 | `form_start`      | Browser (`LeadForm.tsx`, `NewsletterForm.tsx`)        | `lead_path` (as above, or `checklist` on /checklist)                                                                                               | The first time the visitor types in the form, once per mount                                               |
-| `cta_click`       | Browser (`Analytics.astro`)                           | `cta`                                                                                                                                              | Any click on an element with `data-cta="…"`, except `book_call`                                            |
-| `book_call_click` | Browser (`Analytics.astro`)                           | `cta` (always `"book_call"`)                                                                                                                       | Click on the Book a call CTA                                                                               |
+| `cta_click`       | Browser (`Analytics.astro`)                           | `cta`                                                                                                                                              | Any click on an element with `data-cta="…"`, except the Book a call ids                                    |
+| `book_call_click` | Browser (`Analytics.astro`)                           | `cta` (`"book_call"`, or `"hero_book_call"` for the home hero button)                                                                              | Click on the Book a call CTA                                                                               |
 | `generate_lead`   | Worker (`src/lib/server/ga.ts`, Measurement Protocol) | `lead_id`, `lead_path`, `budget_band`, `lead_source`, `engagement_time_msec`, plus `session_id` / `debug_mode` / `traffic_type` when applicable    | The queue consumer, once the lead is saved (see below)                                                     |
 | `sign_up`         | Worker (`src/lib/server/ga.ts`, Measurement Protocol) | `method` (the sign-up form: `checklist` or `lead_form`), `engagement_time_msec`, plus `session_id` / `debug_mode` / `traffic_type` when applicable | The queue consumer, once the address is confirmed (see below)                                              |
 | `case_study_read` | Browser (`CaseStudyRead.astro`)                       | `case_study` (the slug)                                                                                                                            | On `/work/[slug]`, once the end of the text is in view and the page has been open 20 s; once per page view |
@@ -74,18 +74,19 @@ as easily as it was given — Accept and Decline are equal-weight buttons, no da
 
 The CTA ids currently in the markup, all sent as `cta_click` except where noted:
 
-| `data-cta`                                             | Where                                                                  |
-| ------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `header_start_project`                                 | `src/components/Header.astro`                                          |
-| `hero_start_project`                                   | `src/components/Hero.astro`                                            |
-| `hire_request_interview`                               | `src/pages/hire.astro`                                                 |
-| `hire_request_interview_footer`                        | `src/pages/hire.astro`                                                 |
-| `footer_checklist`                                     | `src/components/Footer.astro`                                          |
-| `service_start_project`                                | `src/pages/services/[id].astro`                                        |
-| `service_start_project_footer`                         | `src/pages/services/[id].astro`                                        |
-| `post_offer_checklist`                                 | `src/components/PostOffer.astro`                                       |
-| `post_offer_service`                                   | `src/components/PostOffer.astro`                                       |
-| `book_call` (fires `book_call_click`, not `cta_click`) | `src/components/BookCall.astro`, `Hero.astro`, `src/pages/index.astro` |
+| `data-cta`                                             | Where                                                                   |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `header_start_project`                                 | `src/components/Header.astro`                                           |
+| `hero_start_project`                                   | `src/components/Hero.astro`                                             |
+| `hire_request_interview`                               | `src/pages/hire.astro`                                                  |
+| `hire_request_interview_footer`                        | `src/pages/hire.astro`                                                  |
+| `footer_checklist`                                     | `src/components/Footer.astro`                                           |
+| `service_start_project`                                | `src/pages/services/[id].astro`                                         |
+| `service_start_project_footer`                         | `src/pages/services/[id].astro`                                         |
+| `post_offer_checklist`                                 | `src/components/PostOffer.astro`                                        |
+| `post_offer_service`                                   | `src/components/PostOffer.astro`                                        |
+| `book_call` (fires `book_call_click`, not `cta_click`) | `src/components/BookCall.astro`, `src/pages/index.astro`, `about.astro` |
+| `hero_book_call` (fires `book_call_click`)             | `src/components/Hero.astro`                                             |
 
 `track()` (`src/lib/track.ts`) is a no-op until `gtag` exists on `window`, which only happens after
 Accept — so all the browser-side events above are consent-gated automatically, with no separate check
